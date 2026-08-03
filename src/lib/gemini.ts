@@ -69,7 +69,9 @@ export async function embedBatch(
     try {
       const resp = await client.models.embedContent({
         model: EMBED_MODEL,
-        contents: (batch.length === 1 ? batch[0] : batch) as any,
+        contents: (batch.length === 1 ? batch[0] : batch) as unknown as Parameters<
+          typeof client.models.embedContent
+        >[0]["contents"],
         config: { taskType: "RETRIEVAL_DOCUMENT" },
       });
       vecs = extractEmbeddings(resp);
@@ -152,13 +154,14 @@ export async function* streamChat(
 
   const stream = await client.models.generateContentStream({
     model: CHAT_MODEL,
-    contents: contents as any,
+    contents: contents as unknown as Parameters<
+      typeof client.models.generateContentStream
+    >[0]["contents"],
     config: { systemInstruction: opts.system, temperature: 0.3 },
   });
 
-  for await (const chunk of stream as any) {
-    const c = chunk as Record<string, unknown> | undefined;
-    const t = c?.text;
+  for await (const chunk of stream as AsyncIterable<{ text?: string }>) {
+    const t = chunk?.text;
     if (typeof t === "string" && t) yield t;
   }
 }

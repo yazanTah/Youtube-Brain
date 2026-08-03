@@ -14,6 +14,33 @@ interface Source {
   stamp: string;
 }
 
+function renderMessageContent(content: string, msgSources: Source[]) {
+  if (!content) return null;
+  const parts = content.split(/(\[#\d+\])/g);
+  return parts.map((part, idx) => {
+    const match = part.match(/^\[#(\d+)\]$/);
+    if (match) {
+      const index = parseInt(match[1], 10);
+      const source = msgSources.find((s) => s.index === index);
+      if (source) {
+        return (
+          <a
+            key={idx}
+            href={source.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={`${source.title} @ ${source.stamp}`}
+            className="inline-flex items-center mx-0.5 border-2 border-white bg-black px-1.5 py-0.5 text-xs font-mono font-bold text-white hover:bg-white hover:text-black transition-colors"
+          >
+            #{index}·{source.stamp}
+          </a>
+        );
+      }
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
 export default function ChatPanel({ slug, apiKey }: { slug: string | null; apiKey: string }) {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -54,9 +81,10 @@ export default function ChatPanel({ slug, apiKey }: { slug: string | null; apiKe
         buf = events.pop() || "";
         for (const raw of events) {
           const { event, data } = parseSSE(raw);
-          const d = data as Record<string, any>;
+          const d = data as Record<string, unknown>;
           if (event === "sources") {
-            setSources((d.sources as Source[]) || []);
+            const rawSources = (Array.isArray(data) ? data : d.sources) as Source[] || [];
+            setSources(rawSources);
           } else if (event === "token") {
             const text = String(d.text || "");
             setMessages((m) => {
@@ -78,26 +106,38 @@ export default function ChatPanel({ slug, apiKey }: { slug: string | null; apiKe
   }
 
   return (
-    <section className="flex flex-col rounded-xl border border-zinc-800 bg-zinc-900/60">
-      <div className="border-b border-zinc-800 px-4 py-3 text-sm font-semibold text-zinc-200">
-        2. Ask anything{slug ? "" : " — ingest a channel first"}
+    <section className="brut-card flex flex-col">
+      <div className="flex items-center justify-between border-b-2 border-white px-5 py-3">
+        <span className="font-mono text-xs font-bold uppercase tracking-widest text-zinc-400">
+          04 · Ask
+        </span>
+        {slug ? (
+          <span className="truncate pl-3 font-mono text-[10px] uppercase tracking-widest text-zinc-500">
+            {slug}
+          </span>
+        ) : null}
       </div>
 
-      <div className="flex-1 space-y-4 overflow-y-auto p-4" style={{ minHeight: 320, maxHeight: "50vh" }}>
+      <div className="flex-1 space-y-4 overflow-y-auto p-5" style={{ minHeight: 360, maxHeight: "60vh" }}>
         {messages.length === 0 && (
-          <p className="text-sm text-zinc-500">
-            Ask about the channel&apos;s videos. Answers cite the source video and timestamp.
-          </p>
+          <div className="border-2 border-white px-4 py-6 text-center text-sm text-zinc-500">
+            <span className="font-mono uppercase tracking-widest">Ask</span> anything about the channel.
+            Answers cite the source video + timestamp.
+          </div>
         )}
         {messages.map((m, i) => (
           <div key={i} className={m.role === "user" ? "text-right" : ""}>
             <div
               className={
-                "inline-block max-w-[85%] whitespace-pre-wrap rounded-lg px-3 py-2 text-sm " +
-                (m.role === "user" ? "bg-indigo-600 text-white" : "bg-zinc-800 text-zinc-100")
+                "inline-block max-w-[85%] whitespace-pre-wrap px-3 py-2 text-left text-sm " +
+                (m.role === "user"
+                  ? "border-2 border-white bg-white text-black shadow-[4px_4px_0_0_#fff]"
+                  : "border-2 border-white bg-black text-white")
               }
             >
-              {m.content || (m.role === "model" && busy ? "…" : "")}
+              {m.role === "user"
+                ? m.content
+                : renderMessageContent(m.content, sources) || (busy ? "_" : "")}
             </div>
           </div>
         ))}
@@ -105,31 +145,31 @@ export default function ChatPanel({ slug, apiKey }: { slug: string | null; apiKe
       </div>
 
       {sources.length > 0 && (
-        <div className="flex flex-wrap gap-2 border-t border-zinc-800 px-4 py-2">
+        <div className="flex flex-wrap gap-2 border-t-2 border-white px-5 py-3">
           {sources.map((s) => (
             <a
               key={s.index}
               href={s.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full border border-zinc-700 bg-zinc-950 px-3 py-1 text-xs text-zinc-300 hover:border-indigo-500 hover:text-indigo-300"
-              title={s.title}
+              className="border-2 border-white bg-black px-2 py-1 font-mono text-[11px] uppercase tracking-wide text-white transition-colors hover:bg-white hover:text-black"
+              title={`${s.title} @ ${s.stamp}`}
             >
-              #{s.index} · {s.title} @ {s.stamp}
+              #{s.index}·{s.stamp}
             </a>
           ))}
         </div>
       )}
 
       {error && (
-        <div className="mx-4 mb-2 rounded border border-red-800 bg-red-950/40 p-2 text-xs text-red-300">
+        <div className="mx-5 mb-3 border-2 border-red-500 bg-black px-3 py-2 text-xs text-red-400">
           {error}
         </div>
       )}
 
-      <div className="flex gap-2 border-t border-zinc-800 p-3">
+      <div className="flex gap-2 border-t-2 border-white p-3">
         <input
-          className="flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-indigo-500 focus:outline-none"
+          className="flex-1 border-2 border-white bg-transparent px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:shadow-[4px_4px_0_0_#fff] focus:outline-none"
           placeholder={slug ? "Ask a question about this channel…" : "Ingest a channel to start chatting"}
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -144,7 +184,7 @@ export default function ChatPanel({ slug, apiKey }: { slug: string | null; apiKe
         <button
           onClick={ask}
           disabled={!slug || busy || !input.trim()}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 disabled:opacity-50"
+          className="brut-press border-2 border-white bg-white px-4 py-2 text-sm font-bold uppercase tracking-wide text-black shadow-[4px_4px_0_0_#fff] transition hover:bg-zinc-200 disabled:opacity-40"
         >
           Send
         </button>

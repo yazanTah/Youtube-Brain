@@ -42,7 +42,7 @@ export async function POST(req: Request) {
         const client = createClient(apiKey);
         send("stage", { stage: "retrieving" });
         const qVec = await embedQuery(client, question);
-        const hits = topK(qVec, store, 8);
+        const hits = topK(qVec, store, 20);
 
         const context = hits
           .map((h, i) => {
@@ -52,20 +52,29 @@ export async function POST(req: Request) {
           })
           .join("\n\n---\n\n");
 
-        const system =
-          "You answer questions about a YouTube channel's videos using ONLY the provided transcript excerpts. Each excerpt lists the video title, a timestamp, and a link. When you rely on an excerpt, cite it like [#1] and name the video title and timestamp. If the excerpts don't contain the answer, say you couldn't find it in the channel's transcripts. Be concise.";
+        const okVideos = store.videos.filter((v) => v.status === "ok").length;
+        const totalVideos = store.videos.length;
+        const totalChunks = store.chunks.length;
+        const channelName = store.channelTitle || store.channelUrl || slug;
 
-        send(
-          "sources",
-          hits.map((h, i) => ({
+        const system =
+          `You answer questions about the YouTube channel "${channelName}". ` +
+          `Channel Dataset Metadata: ${okVideos} ingested videos with full transcripts (out of ${totalVideos} total videos listed), containing ${totalChunks} embedded text search chunks. ` +
+          `Use the provided transcript excerpts below to answer content questions. Each excerpt lists the video title, a timestamp, and a link. ` +
+          `When you rely on an excerpt, cite it like [#1] and name the video title and timestamp. ` +
+          `If asked about channel totals, video counts, or overall dataset size, use the Channel Dataset Metadata above. ` +
+          `If a question cannot be answered from the excerpts or metadata, say you couldn't find it in the channel's transcripts. Be concise.`;
+
+        send("sources", {
+          sources: hits.map((h, i) => ({
             index: i + 1,
             title: h.title,
             url: videoUrl(h.videoId, h.startSec),
             startSec: h.startSec,
             endSec: h.endSec,
             stamp: formatTimestamp(h.startSec),
-          }))
-        );
+          })),
+        });
 
         for await (const tok of streamChat(client, { system, context, question, history })) {
           send("token", { text: tok });
