@@ -3,7 +3,7 @@ import path from "path";
 import { loadStore, loadTranscript } from "@/lib/store";
 
 export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 /**
  * Export all successfully-downloaded transcripts for a channel as a single

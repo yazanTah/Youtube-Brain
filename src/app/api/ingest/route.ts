@@ -19,7 +19,7 @@ import { sseEncode } from "@/lib/sse";
 import { runPool } from "@/lib/pool";
 
 export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 export const maxDuration = 300;
 
 /**

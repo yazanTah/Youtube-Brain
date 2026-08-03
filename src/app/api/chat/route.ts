@@ -4,7 +4,7 @@ import { formatTimestamp, videoUrl } from "@/lib/youtube";
 import { sseEncode } from "@/lib/sse";
 
 export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 export const maxDuration = 120;
 
 /**
