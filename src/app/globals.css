@@ -12,46 +12,103 @@
   --font-mono: var(--font-geist-mono);
 }
 
-html {
-  color-scheme: dark;
-}
-
-body {
-  background: #000;
-  color: #fff;
+html, body {
+  background-color: #000000;
+  color: #ffffff;
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
+  max-width: 100vw;
+  overflow-x: hidden !important;
 }
 
 ::selection {
-  background: #fff;
-  color: #000;
+  background: #ffffff;
+  color: #000000;
 }
 
-/* Slim black custom scrollbar */
+/* Custom crisp high-contrast scrollbar */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #fff #000;
+  scrollbar-color: #ffffff #000000;
 }
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #000;
+  background: #000000;
 }
 ::-webkit-scrollbar-thumb {
-  background: #fff;
-  border: 1px solid #000;
+  background: #ffffff;
+  border: 1px solid #000000;
 }
 
-/* Neobrutalist helper: hard offset shadow */
-.brut-card {
-  border: 2px solid #fff;
-  box-shadow: 6px 6px 0 0 #fff;
+/* Neo-Brutalism Design Utilities */
+.neo-card {
+  background-color: #000000;
+  border: 2px solid #ffffff;
+  box-shadow: 6px 6px 0 0 #ffffff;
+  transition: all 0.15s ease-in-out;
+  max-width: 100%;
 }
-.brut-press:active {
+
+.neo-card-interactive:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 0 #ffffff;
+}
+
+.neo-button {
+  background-color: #ffffff;
+  color: #000000;
+  border: 2px solid #ffffff;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: 4px 4px 0 0 #ffffff;
+  transition: all 0.1s ease-in-out;
+}
+
+.neo-button:hover:not(:disabled) {
+  background-color: #e4e4e7;
+  box-shadow: 6px 6px 0 0 #ffffff;
+  transform: translate(-1px, -1px);
+}
+
+.neo-button:active:not(:disabled) {
   transform: translate(3px, 3px);
-  box-shadow: none;
+  box-shadow: 1px 1px 0 0 #ffffff;
 }
 
+.neo-input {
+  background-color: #000000;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  transition: all 0.15s ease;
+  max-width: 100%;
+}
+
+.neo-input::placeholder {
+  color: #a1a1aa;
+  opacity: 1;
+}
+
+.neo-input:focus {
+  outline: none;
+  box-shadow: 4px 4px 0 0 #ffffff;
+}
+
+.neo-badge {
+  background-color: #000000;
+  color: #ffffff;
+  border: 1.5px solid #ffffff;
+  box-shadow: 2px 2px 0 0 #ffffff;
+}
+
+.neo-badge-white {
+  background-color: #ffffff;
+  color: #000000;
+  border: 1.5px solid #ffffff;
+  box-shadow: 2px 2px 0 0 #ffffff;
+  font-weight: 700;
+}

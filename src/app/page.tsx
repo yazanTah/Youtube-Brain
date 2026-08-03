@@ -14,9 +14,8 @@ interface ChannelSummary {
 }
 
 export default function Home() {
-  const [apiKey, setApiKey] = useState(() =>
-    typeof window !== "undefined" ? localStorage.getItem("geminiApiKey") || "" : ""
-  );
+  const [apiKey, setApiKey] = useState("");
+  const [showKey, setShowKey] = useState(false);
   const [channels, setChannels] = useState<ChannelSummary[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [ytdlp, setYtdlp] = useState<boolean | null>(null);
@@ -37,6 +36,13 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
+    const stored = localStorage.getItem("geminiApiKey") || "";
+    if (stored) {
+      setTimeout(() => {
+        if (active) setApiKey(stored);
+      }, 0);
+    }
+
     fetch("/api/channels")
       .then((r) => r.json())
       .then((j: { channels?: ChannelSummary[] }) => {
@@ -66,42 +72,80 @@ export default function Home() {
     localStorage.setItem("geminiApiKey", v);
   }
 
+  const activeChannel = channels.find((c) => c.slug === selected);
+
   return (
-    <div className="min-h-screen bg-black text-white">
-      <header className="border-b-2 border-white px-6 py-5">
-        <h1 className="font-mono text-2xl font-black uppercase tracking-tight">
-          Channel<span className="bg-white text-black px-1">Brain</span>
-        </h1>
-        <p className="mt-1 text-sm text-zinc-400">
-          Ingest a YouTube channel. Chat with everything it has ever said.
-        </p>
+    <div className="min-h-screen bg-black text-white flex flex-col font-mono selection:bg-white selection:text-black">
+      {/* Header */}
+      <header className="border-b-2 border-white px-6 py-5 bg-black">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-black uppercase tracking-tight">
+              CHANNEL<span className="bg-white text-black px-2 ml-1">BRAIN</span>
+            </h1>
+            <p className="mt-1 text-xs text-zinc-400 uppercase tracking-wider">
+              FULL-CHANNEL YOUTUBE TRANSCRIPT VECTOR RAG ENGINE
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="hidden sm:flex items-center gap-2 text-xs font-bold border-2 border-white px-3 py-1 bg-black shadow-[3px_3px_0_0_#fff]">
+              <span className="h-2 w-2 bg-white animate-ping" />
+              <span>GEMINI 3.6 FLASH</span>
+            </div>
+            {ytdlp === true && (
+              <div className="hidden sm:flex items-center gap-1.5 text-xs font-bold border-2 border-white bg-white text-black px-3 py-1 shadow-[3px_3px_0_0_#fff]">
+                <span>YT-DLP READY</span>
+              </div>
+            )}
+          </div>
+        </div>
       </header>
 
+      {/* Warning banner */}
       {ytdlp === false && (
-        <div className="brut-card mx-5 mt-4 border-amber-400 px-4 py-2 text-xs text-amber-300" style={{ boxShadow: "6px 6px 0 0 #fbbf24" }}>
-          yt-dlp is not installed. Run <code className="bg-white text-black px-1">pip install yt-dlp</code>, then
-          restart the dev server.
+        <div className="border-b-2 border-amber-400 bg-amber-950/80 px-6 py-3 font-mono text-xs text-amber-300 font-bold text-center">
+          [ALERT] YT-DLP IS NOT INSTALLED. RUN: <code className="bg-white text-black px-2 py-0.5">pip install yt-dlp</code> AND RESTART SERVER.
         </div>
       )}
 
-      <main className="mx-auto grid max-w-6xl gap-8 px-5 py-8 lg:grid-cols-[minmax(0,380px)_1fr]">
-        <div className="space-y-6">
-          <section className="brut-card p-5">
-            <h2 className="mb-3 font-mono text-xs font-bold uppercase tracking-widest text-zinc-400">
-              01 · API key
-            </h2>
-            <input
-              type="password"
-              className="w-full border-2 border-white bg-transparent px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:shadow-[4px_4px_0_0_#fff] focus:outline-none"
-              placeholder="AIza…"
-              value={apiKey}
-              onChange={(e) => saveKey(e.target.value)}
-            />
-            <p className="mt-2 text-[11px] text-zinc-500">
-              Stored only in your browser · sent to the local server per request.
+      {/* Main Dashboard */}
+      <main className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-4 sm:py-8 flex-1 grid gap-6 lg:gap-8 lg:grid-cols-[340px_minmax(0,1fr)] items-start overflow-x-hidden">
+        {/* Left Sidebar */}
+        <div className="space-y-6 w-full min-w-0">
+          {/* Step 01 */}
+          <section className="neo-card p-5">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="font-mono text-xs font-black uppercase tracking-widest text-zinc-400">
+                01 // API KEY
+              </h2>
+              <span className={`neo-badge px-2 py-0.5 font-mono text-[10px] font-bold ${apiKey ? "bg-white text-black" : "text-zinc-400"}`}>
+                {apiKey ? "CONFIGURED" : "MISSING"}
+              </span>
+            </div>
+
+            <div className="relative">
+              <input
+                type={showKey ? "text" : "password"}
+                className="neo-input w-full px-3.5 py-2.5 font-mono text-sm placeholder:text-zinc-600 pr-10"
+                placeholder="AIza..."
+                value={apiKey}
+                onChange={(e) => saveKey(e.target.value)}
+              />
+              <button
+                type="button"
+                onClick={() => setShowKey(!showKey)}
+                className="absolute right-3 top-3 text-zinc-400 hover:text-white font-bold text-xs"
+              >
+                {showKey ? "HIDE" : "SHOW"}
+              </button>
+            </div>
+            <p className="mt-2 font-mono text-[11px] text-zinc-500">
+              STORED LOCAL IN BROWSER · SENT PER QUERY TO LOCAL SERVER
             </p>
           </section>
 
+          {/* Step 02 */}
           <IngestPanel
             apiKey={apiKey}
             onIngested={(slug) => {
@@ -110,22 +154,45 @@ export default function Home() {
             }}
           />
 
+          {/* Step 03 */}
           {channels.length > 0 && (
-            <section className="brut-card p-5">
-              <h2 className="mb-3 font-mono text-xs font-bold uppercase tracking-widest text-zinc-400">
-                03 · Channels
-              </h2>
-              <select
-                className="w-full border-2 border-white bg-black px-3 py-2 text-sm text-white focus:outline-none"
-                value={selected || ""}
-                onChange={(e) => setSelected(e.target.value)}
-              >
-                {channels.map((c) => (
-                  <option key={c.slug} value={c.slug} className="bg-black">
-                    {c.channelTitle || c.slug} · {c.videoCount} vids · {c.chunkCount} chunks
-                  </option>
-                ))}
-              </select>
+            <section className="neo-card p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-mono text-xs font-black uppercase tracking-widest text-zinc-400">
+                  03 // CHANNELS STORE
+                </h2>
+                <span className="bg-white text-black font-mono font-bold px-2 py-0.5 text-xs">
+                  {channels.length} STORED
+                </span>
+              </div>
+
+              <div>
+                <select
+                  className="neo-input w-full px-3.5 py-2.5 font-mono text-sm cursor-pointer"
+                  value={selected || ""}
+                  onChange={(e) => setSelected(e.target.value)}
+                >
+                  {channels.map((c) => (
+                    <option key={c.slug} value={c.slug} className="bg-black text-white">
+                      {c.channelTitle || c.slug} ({c.videoCount} vids · {c.chunkCount} chunks)
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {activeChannel && (
+                <div className="border-2 border-white p-3 space-y-2 font-mono text-xs bg-black">
+                  <div className="flex justify-between">
+                    <span className="text-zinc-400">VIDEOS IN STORE:</span>
+                    <span className="font-bold text-white">{activeChannel.videoCount}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-zinc-400">EMBEDDED CHUNKS:</span>
+                    <span className="font-bold text-white">{activeChannel.chunkCount.toLocaleString()}</span>
+                  </div>
+                </div>
+              )}
+
               <button
                 onClick={() => {
                   if (!selected) return;
@@ -137,15 +204,18 @@ export default function Home() {
                   document.body.removeChild(a);
                 }}
                 disabled={!selected}
-                className="brut-press mt-3 w-full border-2 border-white bg-white px-4 py-2 text-sm font-bold uppercase tracking-wide text-black shadow-[5px_5px_0_0_#fff] transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-40"
+                className="neo-button w-full py-2.5 text-xs tracking-wider disabled:opacity-40"
               >
-                ⬇ Export transcripts
+                EXPORT TRANSCRIPTS (.JSON)
               </button>
             </section>
           )}
         </div>
 
-        <ChatPanel slug={selected} apiKey={apiKey} />
+        {/* Right Main Chat */}
+        <div className="min-w-0 w-full overflow-hidden">
+          <ChatPanel slug={selected} apiKey={apiKey} />
+        </div>
       </main>
     </div>
   );

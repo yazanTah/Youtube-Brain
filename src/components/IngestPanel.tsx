@@ -93,93 +93,115 @@ export default function IngestPanel({
   const pct = progress && progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
 
   return (
-    <section className="brut-card p-5">
-      <h2 className="mb-3 font-mono text-xs font-bold uppercase tracking-widest text-zinc-400">
-        02 · Ingest
-      </h2>
-      <input
-        className="mb-3 w-full border-2 border-white bg-transparent px-3 py-2 text-sm text-white placeholder:text-zinc-600 focus:shadow-[4px_4px_0_0_#fff] focus:outline-none"
-        placeholder="https://www.youtube.com/@SomeChannel"
-        value={channelUrl}
-        onChange={(e) => setChannelUrl(e.target.value)}
-        disabled={busy}
-      />
-      <div className="mb-4 flex items-center gap-3 text-xs text-zinc-300">
-        <label className="flex cursor-pointer items-center gap-2">
-          <input
-            type="checkbox"
-            checked={all}
-            onChange={(e) => setAll(e.target.checked)}
-            disabled={busy}
-            className="h-4 w-4 cursor-pointer appearance-none border-2 border-white bg-transparent checked:bg-white"
-          />
-          All videos
-        </label>
-        {!all && (
-          <label className="flex items-center gap-1">
-            <span className="text-zinc-500">limit</span>
-            <input
-              type="number"
-              min={1}
-              className="w-20 border-2 border-white bg-transparent px-2 py-1 text-white focus:outline-none"
-              placeholder="200"
-              value={limit}
-              onChange={(e) => setLimit(e.target.value)}
-              disabled={busy}
-            />
-          </label>
-        )}
+    <section className="neo-card p-5">
+      <div className="flex items-center justify-between mb-4">
+        <h2 className="font-mono text-xs font-black uppercase tracking-widest text-zinc-400">
+          02 // INGEST CHANNEL
+        </h2>
+        <span className="neo-badge px-2 py-0.5 font-mono text-[10px] font-bold">
+          YT-DLP
+        </span>
       </div>
-      <button
-        onClick={ingest}
-        disabled={busy || !channelUrl || !apiKey}
-        className="brut-press w-full border-2 border-white bg-white px-4 py-2 text-sm font-bold uppercase tracking-wide text-black shadow-[5px_5px_0_0_#fff] transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        {busy ? "Ingesting…" : "Ingest channel"}
-      </button>
+
+      <div className="space-y-4">
+        <input
+          type="url"
+          className="neo-input w-full px-3.5 py-2.5 font-mono text-sm placeholder:text-zinc-600"
+          placeholder="https://www.youtube.com/@StarterStory"
+          value={channelUrl}
+          onChange={(e) => setChannelUrl(e.target.value)}
+          disabled={busy}
+        />
+
+        <div className="flex items-center justify-between font-mono text-xs text-white">
+          <label className="flex cursor-pointer items-center gap-2 select-none">
+            <input
+              type="checkbox"
+              checked={all}
+              onChange={(e) => setAll(e.target.checked)}
+              disabled={busy}
+              className="h-4 w-4 cursor-pointer appearance-none border-2 border-white bg-black checked:bg-white"
+            />
+            <span className="font-bold">ALL VIDEOS</span>
+          </label>
+
+          {!all && (
+            <div className="flex items-center gap-2">
+              <span className="text-zinc-400 font-bold">LIMIT:</span>
+              <input
+                type="number"
+                min={1}
+                className="neo-input w-20 px-2 py-1 font-mono text-xs"
+                placeholder="200"
+                value={limit}
+                onChange={(e) => setLimit(e.target.value)}
+                disabled={busy}
+              />
+            </div>
+          )}
+        </div>
+
+        <button
+          onClick={ingest}
+          disabled={busy || !channelUrl || !apiKey}
+          className="neo-button w-full py-3 text-sm tracking-wider disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {busy ? (
+            <span className="flex items-center justify-center gap-2">
+              <span className="animate-spin text-black font-bold">{"///"}</span>
+              INGESTING CHANNEL...
+            </span>
+          ) : (
+            "INGEST CHANNEL"
+          )}
+        </button>
+      </div>
 
       {busy && progress && (
-        <div className="mt-4">
-          <div className="mb-1 flex justify-between font-mono text-xs text-zinc-400">
-            <span>
+        <div className="mt-5 space-y-2 border-t-2 border-white pt-4">
+          <div className="flex justify-between items-center font-mono text-xs">
+            <span className="font-bold">
               {stage === "listing"
-                ? "Listing videos…"
-                : `${progress.done}/${progress.total} processed`}
+                ? "LISTING VIDEOS..."
+                : `PROCESSING: ${progress.done}/${progress.total}`}
             </span>
-            <span>{pct}%</span>
+            <span className="bg-white text-black px-1.5 py-0.5 font-bold">{pct}%</span>
           </div>
-          <div className="h-5 w-full border-2 border-white">
+
+          <div className="h-5 w-full border-2 border-white bg-black p-0.5">
             <div
-              className="h-full bg-white transition-all"
+              className="h-full bg-white transition-all duration-200"
               style={{ width: `${pct}%` }}
             />
           </div>
+
           {progress.current && (
-            <p className="mt-2 truncate text-xs text-zinc-500" title={progress.current}>
-              {progress.current}
+            <p className="truncate font-mono text-xs text-zinc-400" title={progress.current}>
+              &gt; {progress.current}
             </p>
           )}
+
           {(progress.error || progress.hint) && (
-            <p className="mt-2 border-2 border-amber-400 bg-black px-2 py-1 text-xs text-amber-300" title={progress.hint || progress.error}>
-              {progress.error || progress.hint}
-            </p>
+            <div className="border-2 border-amber-400 bg-amber-950/50 p-2 font-mono text-xs text-amber-300">
+              [WARNING] {progress.error || progress.hint}
+            </div>
           )}
-          <p className="mt-1 font-mono text-xs text-zinc-500">
-            {progress.chunksAdded} chunks indexed
-          </p>
+
+          <div className="font-mono text-xs text-zinc-400 pt-1">
+            INDEXED CHUNKS: <span className="font-bold text-white">{progress.chunksAdded}</span>
+          </div>
         </div>
       )}
 
       {result && (
-        <div className="mt-4 border-2 border-white px-3 py-2 text-xs text-white">
-          <span className="font-bold">Done.</span> {result.ok} with transcripts · {result.noTranscript} without ·{" "}
-          {result.error} errors · {result.chunksAdded} chunks indexed.
+        <div className="mt-4 border-2 border-white bg-white p-3 font-mono text-xs text-black font-bold">
+          [SUCCESS] INGESTION COMPLETE: {result.ok} VIDEOS OK · {result.chunksAdded} CHUNKS INDEXED
         </div>
       )}
 
       {error && (
-        <div className="mt-4 border-2 border-red-500 bg-black px-3 py-2 text-xs text-red-400">
-          {error}
+        <div className="mt-4 border-2 border-red-500 bg-red-950/60 p-3 font-mono text-xs text-red-300">
+          [ERROR] {error}
         </div>
       )}
     </section>
